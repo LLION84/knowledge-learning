@@ -1,0 +1,12 @@
+{# Activation email sent after registration #}
+<h1>Bienvenue sur Knowledge Learning !</h1>
+
+<p>
+    Pour activer votre compte, cliquez sur le lien ci-dessous :<br><br>
+    {# signedUrl = activation link with the user id, expiration date and signature #}
+    <a href="{{ signedUrl|raw }}">Activer mon compte</a>
+</p>
+
+<p>Ce lien est valable 1 heure.</p>
+
+<p>À bientôt,<br>L’équipe Knowledge Learning</p>

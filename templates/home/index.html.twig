@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Knowledge Learning{% endblock %}
+
+{% block body %}
+    <h1>Knowledge Learning</h1>
+    <p>Apprenez à votre rythme grâce à nos formations en ligne.</p>
+
+    <h2>Nos thèmes de formation</h2>
+    <ul>
+        {% for theme in themes %}
+            <li>{{ theme.name }}</li>
+        {% endfor %}
+    </ul>
+{% endblock %}
