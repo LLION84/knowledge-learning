@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ theme.name }} - Knowledge Learning{% endblock %}
+
+{% block body %}
+    <h1>{{ theme.name }}</h1>
+
+    {% for item in catalog %}
+        <section>
+            <h2>{{ item.cursus.name }}</h2>
+            <p>Cursus complet : {{ item.cursus.price|number_format(2, ',', ' ') }} €</p>
+
+            <ul>
+                {% for lesson in item.lessons %}
+                    <li>
+                        {# Link to the lesson page (access checked in the controller) #}
+                        <a href="{{ path('app_lesson', {id: lesson.id}) }}">
+                            Leçon n°{{ loop.index }} : {{ lesson.title }}
+                        </a>
+                        – {{ lesson.price|number_format(2, ',', ' ') }} €
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% else %}
+        <p>Aucun cursus pour ce thème.</p>
+    {% endfor %}
+{% endblock %}

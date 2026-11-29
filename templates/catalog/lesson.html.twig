@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ lesson.title }} - Knowledge Learning{% endblock %}
+
+{% block body %}
+    <p>
+        <a href="{{ path('app_theme', {id: lesson.cursus.theme.id}) }}">← {{ lesson.cursus.theme.name }}</a>
+        / {{ lesson.cursus.name }}
+    </p>
+
+    <h1>{{ lesson.title }}</h1>
+
+    {# Video of the lesson (placeholder if no video link yet) #}
+    {% if lesson.videoUrl %}
+        <iframe src="{{ lesson.videoUrl }}" width="640" height="360" allowfullscreen></iframe>
+    {% else %}
+        <div class="video-placeholder">Vidéo de la leçon</div>
+    {% endif %}
+
+    {# Text content of the lesson #}
+    <p>{{ lesson.content }}</p>
+{% endblock %}

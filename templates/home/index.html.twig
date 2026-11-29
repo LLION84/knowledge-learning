@@ -9,7 +9,10 @@
     <h2>Nos thèmes de formation</h2>
     <ul>
         {% for theme in themes %}
-            <li>{{ theme.name }}</li>
+            <li>
+                {# path() builds the URL of the theme page, e.g. /theme/1 #}
+                <a href="{{ path('app_theme', {id: theme.id}) }}">{{ theme.name }}</a>
+            </li>
         {% endfor %}
     </ul>
 {% endblock %}

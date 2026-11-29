@@ -2,11 +2,15 @@
 
 namespace App\Repository;
 
+use App\Entity\Lesson;
 use App\Entity\Purchase;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
+ * Reads Purchase rows from the database.
+ *
  * @extends ServiceEntityRepository<Purchase>
  */
 class PurchaseRepository extends ServiceEntityRepository
@@ -16,28 +20,23 @@ class PurchaseRepository extends ServiceEntityRepository
         parent::__construct($registry, Purchase::class);
     }
 
-//    /**
-//     * @return Purchase[] Returns an array of Purchase objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('p.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * True if the user bought this lesson, or the whole cursus that contains it.
+     */
+    public function hasAccessToLesson(User $user, Lesson $lesson): bool
+    {
+        // SELECT COUNT(p.id) FROM purchase p
+        // WHERE p.user_id = :user AND (p.lesson_id = :lesson OR p.cursus_id = :cursus)
+        $count = $this->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->where('p.user = :user')
+            ->andWhere('p.lesson = :lesson OR p.cursus = :cursus')
+            ->setParameter('user', $user)
+            ->setParameter('lesson', $lesson)
+            ->setParameter('cursus', $lesson->getCursus())
+            ->getQuery()
+            ->getSingleScalarResult();
 
-//    public function findOneBySomeField($value): ?Purchase
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        return $count > 0;
+    }
 }
