@@ -3,16 +3,27 @@
 {% block title %}Accueil - Knowledge Learning{% endblock %}
 
 {% block body %}
-    <h1>Knowledge Learning</h1>
-    <p>Apprenez à votre rythme grâce à nos formations en ligne.</p>
+    {# Welcome banner #}
+    <div class="hero">
+        <h1>Apprenez à votre rythme</h1>
+        <p>Des formations en ligne simples et accessibles : musique, informatique, jardinage, cuisine...</p>
+        {% if not app.user %}
+            <a href="{{ path('app_register') }}" class="btn btn-light">Créer mon compte</a>
+        {% endif %}
+    </div>
 
     <h2>Nos thèmes de formation</h2>
-    <ul>
+
+    {# One icon per theme name #}
+    {% set icons = {'Musique': '🎵', 'Informatique': '💻', 'Jardinage': '🌱', 'Cuisine': '🍳'} %}
+
+    <div class="theme-grid">
         {% for theme in themes %}
-            <li>
-                {# path() builds the URL of the theme page, e.g. /theme/1 #}
-                <a href="{{ path('app_theme', {id: theme.id}) }}">{{ theme.name }}</a>
-            </li>
+            <a href="{{ path('app_theme', {id: theme.id}) }}" class="theme-card">
+                <span class="theme-icon">{{ icons[theme.name] ?? '📚' }}</span>
+                <span class="theme-name">{{ theme.name }}</span>
+                <span class="theme-link">Voir les cursus →</span>
+            </a>
         {% endfor %}
-    </ul>
+    </div>
 {% endblock %}

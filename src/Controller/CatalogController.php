@@ -25,14 +25,32 @@ class CatalogController extends AbstractController
      * Symfony finds the Theme automatically from the {id} in the URL.
      */
     #[Route('/theme/{id}', name: 'app_theme')]
-    public function theme(Theme $theme, CursusRepository $cursusRepository, LessonRepository $lessonRepository): Response
-    {
-        // Build a list: each cursus of the theme with its lessons
+    public function theme(
+        Theme $theme,
+        CursusRepository $cursusRepository,
+        LessonRepository $lessonRepository,
+        PurchaseRepository $purchaseRepository
+    ): Response {
+        /** @var User|null $user */
+        $user = $this->getUser();
+        $isAdmin = $this->isGranted('ROLE_ADMIN');
+
+        // Build a list: each cursus of the theme with its lessons,
+        // and what the current user already owns (to hide the "Buy" buttons)
         $catalog = [];
         foreach ($cursusRepository->findBy(['theme' => $theme]) as $cursus) {
+            $lessons = [];
+            foreach ($lessonRepository->findBy(['cursus' => $cursus]) as $lesson) {
+                $lessons[] = [
+                    'lesson' => $lesson,
+                    'hasAccess' => $isAdmin || ($user && $purchaseRepository->hasAccessToLesson($user, $lesson)),
+                ];
+            }
+
             $catalog[] = [
                 'cursus' => $cursus,
-                'lessons' => $lessonRepository->findBy(['cursus' => $cursus]),
+                'ownsCursus' => $user && $purchaseRepository->count(['user' => $user, 'cursus' => $cursus]) > 0,
+                'lessons' => $lessons,
             ];
         }
 

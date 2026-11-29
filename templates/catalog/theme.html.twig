@@ -7,31 +7,39 @@
 
     {% for item in catalog %}
         <section>
-            <h2>{{ item.cursus.name }}</h2>
-            <p>Cursus complet : {{ item.cursus.price|number_format(2, ',', ' ') }} €</p>
+            <div class="cursus-header">
+                <div>
+                    <h2>{{ item.cursus.name }}</h2>
+                    <span class="price">Cursus complet : {{ item.cursus.price|number_format(2, ',', ' ') }} €</span>
+                </div>
 
-            {% if is_granted('ROLE_CLIENT') %}
-                {# data-turbo="false": lets the browser leave the site to go to Stripe #}
-                <form method="post" action="{{ path('app_buy_cursus', {id: item.cursus.id}) }}" data-turbo="false">
-                    {# CSRF token checked in PurchaseController #}
-                    <input type="hidden" name="_token" value="{{ csrf_token('buy') }}">
-                    <button type="submit">Acheter le cursus</button>
-                </form>
-            {% endif %}
+                {% if item.ownsCursus %}
+                    <span class="badge-owned">Cursus acheté ✓</span>
+                {% elseif is_granted('ROLE_CLIENT') %}
+                    {# data-turbo="false": lets the browser leave the site to go to Stripe #}
+                    <form method="post" action="{{ path('app_buy_cursus', {id: item.cursus.id}) }}" data-turbo="false">
+                        <input type="hidden" name="_token" value="{{ csrf_token('buy') }}">
+                        <button type="submit">Acheter le cursus</button>
+                    </form>
+                {% endif %}
+            </div>
 
             <ul>
-                {% for lesson in item.lessons %}
+                {% for row in item.lessons %}
                     <li>
-                        {# Link to the lesson page (access checked in the controller) #}
-                        <a href="{{ path('app_lesson', {id: lesson.id}) }}">
-                            Leçon n°{{ loop.index }} : {{ lesson.title }}
-                        </a>
-                        – {{ lesson.price|number_format(2, ',', ' ') }} €
+                        <div class="lesson-info">
+                            <a href="{{ path('app_lesson', {id: row.lesson.id}) }}">
+                                Leçon n°{{ loop.index }} : {{ row.lesson.title }}
+                            </a>
+                            <span class="price">{{ row.lesson.price|number_format(2, ',', ' ') }} €</span>
+                        </div>
 
-                        {% if is_granted('ROLE_CLIENT') %}
-                            <form method="post" action="{{ path('app_buy_lesson', {id: lesson.id}) }}" data-turbo="false">
+                        {% if row.hasAccess %}
+                            <a href="{{ path('app_lesson', {id: row.lesson.id}) }}" class="badge-owned">Accéder ✓</a>
+                        {% elseif is_granted('ROLE_CLIENT') %}
+                            <form method="post" action="{{ path('app_buy_lesson', {id: row.lesson.id}) }}" data-turbo="false">
                                 <input type="hidden" name="_token" value="{{ csrf_token('buy') }}">
-                                <button type="submit">Acheter la leçon</button>
+                                <button type="submit" class="btn-outline">Acheter la leçon</button>
                             </form>
                         {% endif %}
                     </li>

@@ -4,6 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}Knowledge Learning{% endblock %}</title>
+        <link rel="icon" href="{{ asset('images/faviconknowledge.png') }}">
         {% block stylesheets %}
         {% endblock %}
 
@@ -12,29 +13,46 @@
         {% endblock %}
     </head>
     <body>
-        {# Navigation bar: links change depending on whether the user is logged in #}
-        <nav>
-            <a href="{{ path('app_home') }}">Accueil</a>
+        <header class="site-header">
+            <div class="container header-inner">
+                <a href="{{ path('app_home') }}" class="logo">
+                    <img src="{{ asset('images/logoknowledge.jpg') }}" alt="Knowledge Learning">
+                </a>
 
-            {% if app.user %}
-                <a href="{{ path('app_account') }}">Mon espace</a>
-                <span>Connecté : {{ app.user.email }}</span>
-                <a href="{{ path('app_logout') }}">Déconnexion</a>
-            {% else %}
-                <a href="{{ path('app_login') }}">Connexion</a>
-                <a href="{{ path('app_register') }}">Inscription</a>
-            {% endif %}
-        </nav>
+                {# Navigation: links change depending on the logged-in user #}
+                <nav class="main-nav">
+                    <a href="{{ path('app_home') }}">Accueil</a>
 
-        {# Flash messages (success / danger) added in the controllers with addFlash() #}
-        {% for type, messages in app.flashes %}
-            {% for message in messages %}
-                <div class="flash flash-{{ type }}">{{ message }}</div>
+                    {% if app.user %}
+                        <a href="{{ path('app_account') }}">Mon espace</a>
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <a href="{{ path('admin') }}">Administration</a>
+                        {% endif %}
+                        <span class="user-email">{{ app.user.email }}</span>
+                        <a href="{{ path('app_logout') }}" class="btn btn-outline">Déconnexion</a>
+                    {% else %}
+                        <a href="{{ path('app_login') }}">Connexion</a>
+                        <a href="{{ path('app_register') }}" class="btn">Inscription</a>
+                    {% endif %}
+                </nav>
+            </div>
+        </header>
+
+        <div class="container">
+            {# Flash messages added in the controllers with addFlash() #}
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="flash flash-{{ type }}">{{ message }}</div>
+                {% endfor %}
             {% endfor %}
-        {% endfor %}
 
-        <main>
-            {% block body %}{% endblock %}
-        </main>
+            <main>
+                {% block body %}{% endblock %}
+            </main>
+        </div>
+
+        <footer class="site-footer">
+            <p>© {{ 'now'|date('Y') }} Knowledge Learning – Formations en ligne</p>
+        </footer>
     </body>
 </html>
