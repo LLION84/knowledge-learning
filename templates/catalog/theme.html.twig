@@ -10,6 +10,15 @@
             <h2>{{ item.cursus.name }}</h2>
             <p>Cursus complet : {{ item.cursus.price|number_format(2, ',', ' ') }} €</p>
 
+            {% if is_granted('ROLE_CLIENT') %}
+                {# data-turbo="false": lets the browser leave the site to go to Stripe #}
+                <form method="post" action="{{ path('app_buy_cursus', {id: item.cursus.id}) }}" data-turbo="false">
+                    {# CSRF token checked in PurchaseController #}
+                    <input type="hidden" name="_token" value="{{ csrf_token('buy') }}">
+                    <button type="submit">Acheter le cursus</button>
+                </form>
+            {% endif %}
+
             <ul>
                 {% for lesson in item.lessons %}
                     <li>
@@ -18,6 +27,13 @@
                             Leçon n°{{ loop.index }} : {{ lesson.title }}
                         </a>
                         – {{ lesson.price|number_format(2, ',', ' ') }} €
+
+                        {% if is_granted('ROLE_CLIENT') %}
+                            <form method="post" action="{{ path('app_buy_lesson', {id: lesson.id}) }}" data-turbo="false">
+                                <input type="hidden" name="_token" value="{{ csrf_token('buy') }}">
+                                <button type="submit">Acheter la leçon</button>
+                            </form>
+                        {% endif %}
                     </li>
                 {% endfor %}
             </ul>
@@ -25,4 +41,8 @@
     {% else %}
         <p>Aucun cursus pour ce thème.</p>
     {% endfor %}
+
+    {% if not app.user %}
+        <p><a href="{{ path('app_login') }}">Connectez-vous</a> pour acheter un cursus ou une leçon.</p>
+    {% endif %}
 {% endblock %}
