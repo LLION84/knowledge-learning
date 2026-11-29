@@ -19,4 +19,14 @@
 
     {# Text content of the lesson #}
     <p>{{ lesson.content }}</p>
+
+    {# Validation button, or a badge if already validated #}
+    {% if isValidated %}
+        <p class="badge-validated">✓ Leçon validée</p>
+    {% else %}
+        <form method="post" action="{{ path('app_lesson_validate', {id: lesson.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('validate' ~ lesson.id) }}">
+            <button type="submit">Valider la leçon</button>
+        </form>
+    {% endif %}
 {% endblock %}

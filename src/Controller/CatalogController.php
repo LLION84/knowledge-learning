@@ -8,13 +8,15 @@ use App\Entity\User;
 use App\Repository\CursusRepository;
 use App\Repository\LessonRepository;
 use App\Repository\PurchaseRepository;
+use App\Service\ValidationService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * Catalog pages: a theme with its cursus and lessons, and the page of a lesson.
+ * Catalog pages: a theme with its cursus and lessons, the page of a lesson and its validation.
  */
 class CatalogController extends AbstractController
 {
@@ -46,21 +48,63 @@ class CatalogController extends AbstractController
      */
     #[Route('/lesson/{id}', name: 'app_lesson')]
     #[IsGranted('ROLE_USER')]
-    public function lesson(Lesson $lesson, PurchaseRepository $purchaseRepository): Response
+    public function lesson(Lesson $lesson, PurchaseRepository $purchaseRepository, ValidationService $validationService): Response
+    {
+        if (!$this->canAccess($lesson, $purchaseRepository)) {
+            $this->addFlash('danger', 'Vous devez acheter cette leçon ou son cursus pour y accéder.');
+
+            return $this->redirectToRoute('app_theme', ['id' => $lesson->getCursus()->getTheme()->getId()]);
+        }
+
+        /** @var User $user */
+        $user = $this->getUser();
+
+        return $this->render('catalog/lesson.html.twig', [
+            'lesson' => $lesson,
+            'isValidated' => $validationService->isLessonValidated($user, $lesson),
+        ]);
+    }
+
+    /**
+     * "Validate the lesson" button: records the validation, then the cursus / certification if completed.
+     */
+    #[Route('/lesson/{id}/validate', name: 'app_lesson_validate', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function validate(Lesson $lesson, Request $request, PurchaseRepository $purchaseRepository, ValidationService $validationService): Response
+    {
+        // CSRF protection: the form must come from our own site
+        if (!$this->isCsrfTokenValid('validate' . $lesson->getId(), (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        // We can only validate a lesson we have access to
+        if (!$this->canAccess($lesson, $purchaseRepository)) {
+            throw $this->createAccessDeniedException();
+        }
+
+        /** @var User $user */
+        $user = $this->getUser();
+        $result = $validationService->validateLesson($user, $lesson);
+
+        $this->addFlash('success', 'Leçon validée !');
+        if ($result['cursusValidated']) {
+            $this->addFlash('success', 'Bravo, vous avez validé le cursus « ' . $lesson->getCursus()->getName() . ' » !');
+        }
+        if ($result['certificationObtained']) {
+            $this->addFlash('success', 'Félicitations, vous obtenez la certification « ' . $lesson->getCursus()->getTheme()->getName() . ' » !');
+        }
+
+        return $this->redirectToRoute('app_lesson', ['id' => $lesson->getId()]);
+    }
+
+    /**
+     * True if the current user can see this lesson: admin, or bought the lesson / its cursus.
+     */
+    private function canAccess(Lesson $lesson, PurchaseRepository $purchaseRepository): bool
     {
         /** @var User $user */
         $user = $this->getUser();
 
-        if (!$this->isGranted('ROLE_ADMIN') && !$purchaseRepository->hasAccessToLesson($user, $lesson)) {
-            $this->addFlash('danger', 'Vous devez acheter cette leçon ou son cursus pour y accéder.');
-
-            return $this->redirectToRoute('app_theme', [
-                'id' => $lesson->getCursus()->getTheme()->getId(),
-            ]);
-        }
-
-        return $this->render('catalog/lesson.html.twig', [
-            'lesson' => $lesson,
-        ]);
+        return $this->isGranted('ROLE_ADMIN') || $purchaseRepository->hasAccessToLesson($user, $lesson);
     }
 }
