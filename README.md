@@ -130,7 +130,7 @@ php bin/console doctrine:fixtures:load
 symfony serve
 ```
 
-Le site est accessible sur `https://127.0.0.1:8000`.
+Le site est accessible sur `http://127.0.0.1:8000`.
 
 ---
 
@@ -233,22 +233,14 @@ Le projet suit une approche orientée objet et sépare les responsabilités :
 
 ## Modèle de données
 
-```
-Theme  1 ─── n  Cursus  1 ─── n  Lesson
-  │                │                │
-  │                │                │
-  │                └── n ── Purchase ── n ──┐
-  │                                          │
-  │                                        User
-  │                                          │
-  └── n ──── Certification ── n ─────────────┤
-                                             │
-         CursusValidation, LessonValidation ─┘
-```
+![Modèle physique de données](docs/mpd.png)
+
+Le modèle physique de données est également disponible en PDF : [`docs/mpd.pdf`](docs/mpd.pdf).
 
 - **Theme** — thème de formation (Musique, Informatique, Jardinage, Cuisine).
 - **Cursus** — appartient à un thème, possède un prix, achetable en entier.
-- **Lesson** — appartient à un cursus, possède un prix et un contenu, achetable seule.
+- **Lesson** — appartient à un cursus, possède un prix, un contenu et un lien vidéo,
+  achetable seule.
 - **User** — compte client ou administrateur, avec un indicateur d'activation.
 - **Purchase** — achat d'un cursus *ou* d'une leçon, relié à la session Stripe correspondante.
 - **LessonValidation** — une leçon validée par un utilisateur.
@@ -282,5 +274,5 @@ Le logo et le favicon fournis dans le brief se trouvent dans `public/images/`.
 
 ## Auteur
 
-Projet réalisé par **LLION84** dans le cadre de la formation Développeur Web et Web Mobile
-du Centre Européen de Formation.
+Projet réalisé par **Blaise Zinou Mohamed** dans le cadre de la formation Développeur Web et
+Web Mobile du Centre Européen de Formation.
